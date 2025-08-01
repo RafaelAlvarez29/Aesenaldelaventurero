@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arsenal del Aventurero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English+SC&display=swap"
+        rel="stylesheet">
+    <link rel="shortcut icon"
+        href="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/465e4532-5430-4be7-b49c-acf81087d8bd/dk17bz4-f9c81319-b029-4470-9675-b67c2fd91bf0.png"
+        type="image/png">
+
+    <!-- Meta Tags for Social Sharing -->
+    <meta property="og:title" content="Arsenal del Aventurero - Tu Ficha de Personaje de D&D" />
+    <meta property="og:description"
+        content="Una ficha de personaje para móvil. Importa tus personajes desde Master's Forge y ten toda tu información lista para la partida." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image"
+        content="https://mastersforge.netlify.app/assets/images/icons/vistasprevias/player-companion-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+        /* --- VARIABLES AND BASE STYLES --- */
+        :root {
+            --bg-dark: #1a1a1a;
+            --panel-bg: #1f1614;
+            --panel-border: #e6c253;
+            --text-light: #e0e0e0;
+            --text-gold: #e6c253;
+            --header-bg: #3a2e2a;
+            --header-hover: #4a3f3c;
+            --content-bg: #2a221f;
+            --input-bg: #1a1a1a;
+            --input-border: #4a3f3c;
+            --button-primary-bg: linear-gradient(to bottom, #8c5a2d, #593a1d);
+            --button-primary-hover: linear-gradient(to bottom, #a16a35, #6b4623);
+            --button-danger-bg: linear-gradient(to bottom, #8c2d2d, #591d1d);
+            --button-danger-hover: linear-gradient(to bottom, #a13535, #6b2323);
+            --button-heal-bg: linear-gradient(to bottom, #2d8c3e, #1d5927);
+            --button-heal-hover: linear-gradient(to bottom, #35a14a, #236b2f);
+            --nav-bg: #110d0c;
+            --nav-hover-bg: #2a221f;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: "Cinzel", serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        /* --- MOBILE APP LAYOUT --- */
+        .player-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .app-header {
+            background-color: var(--panel-bg);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--panel-border);
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+
+        .app-header h1 {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.8em;
+            color: var(--text-gold);
+            margin: 0;
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        .app-main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .app-view {
+            display: none;
+            padding: 15px;
+            /* Padding bottom to avoid content being hidden by nav bar */
+            padding-bottom: 80px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ===== BOTTOM NAVIGATION BAR (NEW STYLES) ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: none; /* Hidden by default, shown by JS */
+            align-items: flex-end; /* Align items to the bottom to handle the raised button */
+            background-color: var(--nav-bg);
+            border-top: 1px solid var(--panel-border);
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+            z-index: 500;
+        }
+
+        .bottom-nav.visible {
+            display: flex;
+        }
+
+        .nav-button {
+            flex: 1 1 0; /* Distribute space evenly */
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            padding: 8px 5px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+            font-family: "Cinzel", serif;
+            font-size: 0.7em;
+            border-top: 3px solid transparent;
+            height: 60px;
+        }
+        
+        .nav-button.active {
+            color: white;
+            border-top-color: var(--panel-border);
+            background-color: var(--header-bg);
+        }
+
+        .nav-button .btn-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor; /* SVG will inherit color */
+        }
+
+        #navToLibraryCenter {
+            width: 65px !important;
+            height: 65px !important;
+            border-radius: 50%;
+            background: var(--button-primary-bg);
+            border: 2px solid var(--text-gold);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+            transform: translateY(-20px); /* Raise the button */
+            margin: 0 10px;
+            padding: 0;
+        }
+
+        #navToLibraryCenter .btn-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        #navToLibraryCenter span {
+            display: none; /* No text on the central button */
+        }
+        
+        /* --- CHARACTER LIBRARY VIEW --- */
+        #library-view {
+            padding-bottom: 15px; /* Reset padding as nav bar is hidden */
+        }
+
+        .library-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .saved-characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .saved-char-card {
+            background-color: var(--content-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .saved-char-card:hover {
+            border-color: var(--text-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(230, 194, 83, 0.15);
+        }
+
+        .saved-char-preview {
+            width: 100%;
+            padding-top: 100%;
+            position: relative;
+            background-color: #000;
+        }
+
+        .saved-char-preview .preview-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "IM Fell English SC", serif;
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .saved-char-preview .preview-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .saved-char-info {
+            padding: 10px 8px;
+            text-align: center;
+            background-color: var(--header-bg);
+        }
+
+        .saved-char-name {
+            font-weight: bold;
+            font-size: 1em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 0 0 3px 0;
+            color: var(--text-light);
+        }
+
+        .saved-char-level {
+            font-size: 0.8em;
+            color: #a0a0a0;
+            margin: 0;
+        }
+
+        .delete-saved-char-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            margin: 0;
+            background: rgba(140, 45, 45, 0.8);
+            border: 1px solid #c65d5d;
+            color: white;
+            border-radius: 50%;
+            font-size: 1.2em;
+            line-height: 26px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 2;
+        }
+
+        .saved-char-card:hover .delete-saved-char-btn {
+            opacity: 1;
+        }
+
+        .no-characters-message {
+            text-align: center;
+            padding: 40px 15px;
+            font-size: 1em;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* --- CHARACTER SHEET VIEW --- */
+        .token-header-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: var(--content-bg);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        #sheetTokenImagePreviewContainer {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+            margin: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid var(--text-gold);
+        }
+
+        #sheetTokenImagePreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        #sheetTokenLetterPreview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "IM Fell English SC", serif;
+            font-size: 3em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .token-header-info {
+            flex-grow: 1;
+        }
+
+        .token-name-view {
+            font-family: "IM Fell English SC", serif;
+            font-size: 2em;
+            color: var(--text-gold);
+            margin: 0 0 5px 0;
+            line-height: 1.1;
+        }
+
+        .token-class-level-view {
+            font-size: 1em;
+            color: var(--text-light);
+            margin: 0 0 3px 0;
+        }
+
+        .token-race-view {
+            font-size: 0.9em;
+            font-style: italic;
+            color: #b0b0b0;
+            margin: 0;
+        }
+
+        .token-editor-content {
+            background-color: var(--content-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+        }
+
+        .token-view-panel {
+            display: none;
+        }
+
+        .token-view-panel.active {
+            display: block;
+        }
+
+        h4 {
+            font-family: "IM Fell English SC", serif;
+            color: var(--text-gold);
+            border-bottom: 1px dotted var(--input-border);
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .combat-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .combat-stat-card {
+            background-color: var(--header-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 5px;
+            transition: background-color 0.2s ease;
+        }
+
+        .combat-stat-card.editable:hover {
+            background-color: var(--header-hover);
+            cursor: pointer;
+        }
+
+        .combat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--text-light);
+            line-height: 1;
+        }
+
+        .inline-edit-input {
+            width: 80%;
+            background: var(--input-bg);
+            border: 1px solid var(--text-gold);
+            color: var(--text-light);
+            font-family: "Cinzel", serif;
+            font-size: 1.8em;
+            text-align: center;
+            border-radius: 5px;
+            padding: 0;
+            -moz-appearance: textfield;
+        }
+
+        .inline-edit-input::-webkit-outer-spin-button,
+        .inline-edit-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .combat-label-bottom {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            color: #a0a0a0;
+            line-height: 1;
+            font-family: "Cinzel", serif;
+        }
+
+        #sheetHealthCard .combat-value {
+            font-size: 2.2em;
+        }
+
+        #sheetHealthCard .hp-max-value {
+            font-size: 1.2em;
+            color: #a0a0a0;
+            margin-top: -5px;
+        }
+
+        .health-low {
+            color: #ff5d5d !important;
+        }
+
+        .health-critical {
+            color: #a93232 !important;
+        }
+
+        .char-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .char-stat-card {
+            background-color: var(--header-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .char-stat-card .stat-name {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.1em;
+            color: var(--text-gold);
+            font-weight: bold;
+        }
+
+        .char-mod {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--text-light);
+            line-height: 1;
+        }
+
+        .char-score {
+            font-size: 1em;
+            color: #c0c0c0;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .saving-throws-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .save-throw-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .save-prof-indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--input-border);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .save-prof-indicator.proficient {
+            background-color: var(--text-gold);
+            border-color: var(--text-gold);
+        }
+
+        .save-name {
+            flex-grow: 1;
+            color: var(--text-light);
+            font-size: 1em;
+        }
+
+        .save-total {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--text-light);
+            background-color: var(--header-bg);
+            padding: 2px 12px;
+            border-radius: 10px;
+            min-width: 45px;
+            text-align: center;
+            border: 1px solid var(--input-border);
+        }
+
+        .info-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card {
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--input-border);
+            border-left: 3px solid var(--text-gold);
+            border-radius: 4px;
+            padding: 12px 40px 12px 15px;
+            cursor: pointer;
+        }
+
+        .info-card-title {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--text-light);
+            margin: 0 0 5px 0;
+        }
+
+        .info-card-desc {
+            font-size: 0.9em;
+            color: #c0c0c0;
+            white-space: pre-wrap;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .delete-info-btn {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            font-size: 1.2em;
+            background: none;
+            border: 1px solid #c65d5d;
+            color: #c65d5d;
+        }
+
+        .delete-info-btn:hover {
+            background: #a13535;
+            color: white;
+        }
+
+        .notes-display {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            font-size: 1em;
+            min-height: 100px;
+        }
+
+        .title-with-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .search-in-list-input {
+            flex-grow: 1;
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 15px;
+            color: var(--text-light);
+        }
+
+        .add-item-btn {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            background: var(--header-hover);
+            border: 1px solid var(--input-border);
+            color: var(--text-gold);
+            font-size: 1.8em;
+            font-weight: bold;
+            line-height: 30px;
+            transition: all 0.2s ease;
+        }
+
+        .add-item-btn:hover {
+            background: var(--button-heal-bg);
+            border-color: #5dc66f;
+            color: white;
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* --- RESOURCE COUNTERS --- */
+        .money-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .resource-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--header-bg);
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid var(--input-border);
+        }
+
+        .resource-name {
+            flex-grow: 1;
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.1em;
+        }
+
+        .resource-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .resource-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            margin: 0;
+            font-size: 1.5em;
+            line-height: 26px;
+            border-radius: 50%;
+        }
+
+        .resource-btn.minus {
+            background: var(--button-danger-bg);
+            border-color: #c65d5d;
+        }
+
+        .resource-btn.minus:hover {
+            background: var(--button-danger-hover);
+        }
+
+        .resource-btn.plus {
+            background: var(--button-heal-bg);
+            border-color: #5dc66f;
+        }
+
+        .resource-btn.plus:hover {
+            background: var(--button-heal-hover);
+        }
+
+        .resource-btn.edit {
+            background: var(--header-hover);
+            border-color: var(--input-border);
+            font-size: 1em;
+        }
+
+        .resource-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .add-resource-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 1.1em;
+            background: var(--header-bg);
+            border-style: dashed;
+        }
+
+        /* --- UTILITIES AND MODALS --- */
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 3px;
+            color: var(--text-light);
+            font-family: "Cinzel", serif;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        button {
+            padding: 12px;
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.2em;
+            color: var(--text-gold);
+            border: 1px solid var(--text-gold);
+            border-radius: 5px;
+            cursor: pointer;
+            text-shadow: 1px 1px 2px #000;
+            transition: all 0.2s;
+            background: var(--button-primary-bg);
+        }
+
+        button:hover {
+            background: var(--button-primary-hover);
+            color: #fff;
+        }
+
+        .custom-file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.1em;
+            color: var(--text-gold);
+            border: 1px dashed var(--input-border);
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            background: var(--header-bg);
+        }
+
+        .hidden-file-input {
+            display: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease-out;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h3 {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.8em;
+            text-align: center;
+            color: var(--text-gold);
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-group.split-delete {
+            gap: 0;
+        }
+
+        .button-group.split-delete button:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .button-group.split-delete #deleteItemBtn {
+            flex-grow: 0;
+            width: 60px;
+            border-left: none;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            background: var(--button-danger-bg);
+            border-color: #c65d5d;
+        }
+
+
+        .button-group button {
+            width: 100%;
+            margin-top: 0;
+        }
+
+        #notification-container {
+            position: fixed;
+            bottom: 80px;
+            /* Above the bottom nav */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+        }
+
+        .notification-toast {
+            background-color: rgba(31, 22, 20, 0.95);
+            color: var(--text-light);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            pointer-events: auto;
+            animation: slideInAndFadeOutMobile 4s ease-in-out forwards;
+            font-family: "Cinzel", serif;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        @keyframes slideInAndFadeOutMobile {
+            0% {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+
+            15%,
+            85% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+        }
+
+        .custom-modal-content {
+            max-width: 450px !important;
+            text-align: center;
+            padding-top: 50px !important;
+            border-width: 3px !important;
+        }
+
+        .custom-modal-icon {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--panel-bg);
+            border: 3px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: 55%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        #customModalMessage {
+            font-size: 1.1em;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+        }
+
+        .modal-type-success .custom-modal-content,
+        .modal-type-success .custom-modal-icon {
+            border-color: #5dc66f;
+        }
+
+        .modal-type-success .custom-modal-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%235dc66f"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>');
+        }
+
+        .modal-type-warning .custom-modal-content,
+        .modal-type-warning .custom-modal-icon {
+            border-color: var(--text-gold);
+        }
+
+        .modal-type-warning .custom-modal-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e6c253"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>');
+        }
+
+        .modal-type-error .custom-modal-content,
+        .modal-type-error .custom-modal-icon {
+            border-color: #c65d5d;
+        }
+
+        .modal-type-error .custom-modal-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23c65d5d"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>');
+        }
+
+        .modal-type-confirm .custom-modal-content,
+        .modal-type-confirm .custom-modal-icon {
+            border-color: #4a90e2;
+        }
+
+        .modal-type-confirm .custom-modal-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234a90e2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>');
+        }
+
+        .icon-stat-token {
+            background-image: url("https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/465e4532-5430-4be7-b49c-acf81087d8bd/dk2826w-6b17b7c5-0f58-4c59-9457-29763234d533.png/v1/fit/w_574,h_759/ficha_icon_by_rafaelalvarez29_dk2826w-375w-2x.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzU5IiwicGF0aCI6IlwvZlwvNDY1ZTQ1MzItNTQzMC00YmU3LWI0OWMtYWNmODEwODdkOGJkXC9kazI4MjZ3LTZiMTdiN2M1LTBmNTgtNGM1OS05NDU3LTI5NzYzMjM0ZDUzMy5wbmciLCJ3aWR0aCI6Ijw9NTc0In1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmltYWdlLm9wZXJhdGlvbnMiXX0.ecJ1Y7MbiTskxHcKPmmKWW4a8O6YA67wjxwMoIPZIjU");
+        }
+
+        .icon-import {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>');
+        }
+
+        .icon-export {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>');
+        }
+
+        .hp-modal-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .hp-modal-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hp-modal-controls button {
+            width: 50px;
+            height: 50px;
+            font-size: 1.8em;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .hp-modal-controls .damage {
+            background: var(--button-danger-bg);
+            border-color: #c65d5d
+        }
+
+        .hp-modal-controls .damage:hover {
+            background: var(--button-danger-hover);
+        }
+
+        .hp-modal-controls .heal {
+            background: var(--button-heal-bg);
+            border-color: #5dc66f;
+        }
+
+        .hp-modal-controls .heal:hover {
+            background: var(--button-heal-hover);
+        }
+
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--header-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #966331;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c78038;
+        }
+
+        /* ===== INICIO: ESTILOS PARA TARJETAS DE INVENTARIO ===== */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            padding: 5px;
+        }
+
+        .inventory-item-card {
+            position: relative;
+            background-color: var(--content-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .inventory-item-card:hover {
+            border-color: var(--text-gold);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(230, 194, 83, 0.2);
+        }
+
+        .item-badges {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .item-badge {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--text-gold);
+            border-radius: 15px;
+            padding: 4px 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            backdrop-filter: blur(3px);
+        }
+
+        .item-price {
+            color: var(--text-gold);
+        }
+
+        .item-weight {
+            color: #c0c0c0;
+        }
+
+        .item-image-container {
+            width: 100%;
+            height: 160px;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .item-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 0.3s ease;
+        }
+
+        .inventory-item-card:hover .item-image {
+            transform: scale(1.05);
+        }
+
+        .item-image-placeholder {
+            width: 80px;
+            height: 80px;
+            background-color: var(--header-bg);
+            border: 2px solid var(--text-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "IM Fell English SC", serif;
+            font-size: 2em;
+            color: var(--text-gold);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .item-info {
+            padding: 15px;
+            position: relative;
+        }
+
+        .item-type-indicator {
+            position: absolute;
+            top: -12px;
+            right: 15px;
+            background-color: var(--header-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .item-type-weapon {
+            border-color: #c65d5d;
+            color: #c65d5d;
+            background-color: rgba(140, 45, 45, 0.2);
+        }
+
+        .item-type-armor {
+            border-color: #4a90e2;
+            color: #4a90e2;
+            background-color: rgba(74, 144, 226, 0.2);
+        }
+
+        .item-type-other {
+            border-color: var(--text-gold);
+            color: var(--text-gold);
+            background-color: rgba(230, 194, 83, 0.2);
+        }
+
+        .item-name {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.3em;
+            color: var(--text-light);
+            margin: 0 0 8px 0;
+            line-height: 1.2;
+            font-weight: bold;
+        }
+
+        .item-description {
+            font-size: 0.9em;
+            color: #b0b0b0;
+            line-height: 1.4;
+            margin: 0 0 20px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-height: 45px;
+        }
+
+        .item-magical {
+            border-color: #9d4edd;
+            box-shadow: 0 0 15px rgba(157, 78, 221, 0.3);
+        }
+
+        .item-magical:hover {
+            border-color: #9d4edd;
+            box-shadow: 0 0 25px rgba(157, 78, 221, 0.5);
+        }
+
+        .item-magical .item-name {
+            color: #c77dff;
+            text-shadow: 0 0 8px rgba(199, 125, 255, 0.4);
+        }
+
+        .item-actions {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .inventory-item-card:hover .item-actions {
+            opacity: 1;
+        }
+
+        .item-action-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            background: var(--header-hover);
+            border: 1px solid var(--text-gold);
+            color: var(--text-gold);
+            cursor: pointer;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .item-action-btn:hover {
+            background: var(--text-gold);
+            color: var(--bg-dark);
+            transform: scale(1.1);
+        }
+
+        .item-action-btn.delete {
+            border-color: #c65d5d;
+            color: #c65d5d;
+        }
+
+        .item-action-btn.delete:hover {
+            background: #c65d5d;
+            color: var(--text-light);
+        }
+
+        /* ===== INICIO: ESTILOS PARA SALVACIONES CONTRA MUERTE (Player) ===== */
+        #deathSavesTrackerContainer {
+            display: none;
+            /* Oculto por defecto, JS lo mostrará */
+        }
+
+        .death-saves-tracker {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .death-save-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .death-save-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .death-save-label {
+            font-family: "IM Fell English SC", serif;
+            font-size: 1.1em;
+            color: var(--text-light);
+            margin-right: 20px;
+        }
+
+        .death-save-bubbles {
+            display: flex;
+            gap: 15px;
+        }
+
+        .circle-check label {
+            padding-left: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #a0a0a0;
+            background-color: var(--input-bg);
+            transition: all 0.2s ease;
+            display: block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .circle-check input[type="checkbox"]:checked+label {
+            background-color: var(--text-gold);
+            border-color: var(--text-gold);
+        }
+
+        .circle-check input[type="checkbox"] {
+            opacity: 0;
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        /* ===== FIN: ESTILOS PARA SALVACIONES CONTRA MUERTE (Player) ===== */
+    </style>
+</head>
+
+<body>
+
+    <div class="player-app">
+        <header class="app-header">
+            <h1 id="appTitle">Arsenal del Aventurero</h1>
+        </header>
+
+        <main class="app-main-content">
+            <!-- VIEW 1: CHARACTER LIBRARY -->
+            <section id="library-view" class="app-view active">
+                <div class="library-actions">
+                    <input type="file" id="importLibraryInput" class="hidden-file-input" accept=".json">
+                    <label for="importLibraryInput" class="custom-file-upload-btn" style="width: 100%; margin: 0;">
+                        <span class="btn-icon icon-import"></span>
+                        <span>Importar</span>
+                    </label>
+                    <button id="exportLibraryBtn" style="width: 100%; margin: 0; background: var(--header-bg);">
+                        <span class="btn-icon icon-export"></span>
+                        <span>Exportar</span>
+                    </button>
+                </div>
+                <div id="savedCharactersGrid" class="saved-characters-grid">
+                    <!-- Character cards will be injected here by JS -->
+                </div>
+                <p id="noCharactersMessage" class="no-characters-message">
+                    Tu biblioteca está vacía.
+                    <br><br>
+                    Pide a tu DM el archivo de tu personaje, y luego usa el botón <strong>Importar</strong>.
+                </p>
+            </section>
+
+            <!-- VIEW 2: CHARACTER SHEET -->
+            <section id="sheet-view" class="app-view">
+                <!-- Header with name, image, etc. -->
+                <input type="file" id="sheetImageInput" class="hidden-file-input" accept="image/*">
+                <div class="token-header-display">
+                    <div id="sheetTokenImagePreviewContainer">
+                        <img id="sheetTokenImagePreview" src="" alt="Retrato del personaje">
+                        <div id="sheetTokenLetterPreview"></div>
+                    </div>
+                    <div class="token-header-info">
+                        <h1 id="sheetTokenName" class="token-name-view"></h1>
+                        <p class="token-class-level-view">
+                            <span id="sheetTokenClass"></span>, Nivel <span id="sheetTokenLevel"></span>
+                        </p>
+                        <p id="sheetTokenRace" class="token-race-view"></p>
+                    </div>
+                </div>
+
+                <!-- Tab content panels -->
+                <div class="token-editor-content">
+                    <!-- Panel 1: Main (Combat + Stats) -->
+                    <div id="token-view-main" class="token-view-panel active">
+                        <div class="combat-stats-grid">
+                            <div id="sheetHealthCard" class="combat-stat-card editable">
+                                <span id="sheetCurrentHP" class="combat-value"></span>
+                                <span id="sheetMaxHP" class="hp-max-value"></span>
+                                <label class="combat-label-bottom">❤️ Puntos de Vida</label>
+                            </div>
+                            <div id="sheetACCard" class="combat-stat-card editable">
+                                <span id="sheetACValue" class="combat-value"></span>
+                                <label class="combat-label-bottom">🛡️ ARMADURA</label>
+                            </div>
+                            <div id="sheetInitiativeCard" class="combat-stat-card editable">
+                                <span id="sheetInitiativeValue" class="combat-value"></span>
+                                <label class="combat-label-bottom">🤺 INICIATIVA</label>
+                            </div>
+                            <div id="sheetSpeedCard" class="combat-stat-card editable">
+                                <span id="sheetSpeedValue" class="combat-value"></span>
+                                <label class="combat-label-bottom">🏃‍♂️ VELOCIDAD</label>
+                            </div>
+                            <div id="sheetProfBonusCard" class="combat-stat-card editable">
+                                <span id="sheetProfBonusValue" class="combat-value"></span>
+                                <label class="combat-label-bottom">💪 BON. COMPETENCIA</label>
+                            </div>
+                        </div>
+
+                        <!-- ===== INICIO: TRACKER DE SALVACIONES CONTRA MUERTE ===== -->
+                        <div id="deathSavesTrackerContainer">
+                            <h4>Salvaciones Contra Muerte</h4>
+                            <div class="death-saves-tracker">
+                                <div class="death-save-row">
+                                    <span class="death-save-label">Éxitos</span>
+                                    <div class="death-save-bubbles">
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-s1"><label
+                                                for="player-d-save-s1"></label>
+                                        </div>
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-s2"><label
+                                                for="player-d-save-s2"></label>
+                                        </div>
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-s3"><label
+                                                for="player-d-save-s3"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="death-save-row">
+                                    <span class="death-save-label">Fallos</span>
+                                    <div class="death-save-bubbles">
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-f1"><label
+                                                for="player-d-save-f1"></label>
+                                        </div>
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-f2"><label
+                                                for="player-d-save-f2"></label>
+                                        </div>
+                                        <div class="checkbox-container circle-check">
+                                            <input type="checkbox" id="player-d-save-f3"><label
+                                                for="player-d-save-f3"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ===== FIN: TRACKER DE SALVACIONES CONTRA MUERTE ===== -->
+
+                        <h4>Recursos</h4>
+                        <div id="sheetMoneyList" class="money-grid">
+                            <!-- Money cards injected here -->
+                        </div>
+                        <div id="sheetResourcesList" class="resource-list">
+                            <!-- Resource cards injected here -->
+                        </div>
+                        <button id="addResourceBtn" class="add-resource-btn">Añadir Recurso</button>
+
+                        <h4 style="margin-top: 25px;">Características</h4>
+                        <div id="sheetCharStatsGrid" class="char-stats-grid"></div>
+
+                        <h4>Tiradas de Salvación</h4>
+                        <div id="sheetSavingThrowsList" class="saving-throws-list"></div>
+                    </div>
+
+                    <!-- Panel 2: Abilities -->
+                    <div id="token-view-abilities" class="token-view-panel">
+                        <div class="title-with-button">
+                            <h4>Habilidades</h4>
+                            <input type="text" id="searchAbilitiesInput" class="search-in-list-input"
+                                placeholder="Buscar...">
+                            <button id="addAbilityBtn" class="add-item-btn" title="Añadir Habilidad">+</button>
+                        </div>
+                        <div id="sheetAbilitiesList" class="info-card-list"></div>
+                    </div>
+                    <!-- Panel 3: Inventory -->
+                    <div id="token-view-inventory" class="token-view-panel">
+                        <div class="title-with-button">
+                            <h4>Inventario</h4>
+                            <input type="text" id="searchInventoryInput" class="search-in-list-input"
+                                placeholder="Buscar...">
+                            <button id="addInventoryItemBtn" class="add-item-btn" title="Añadir Objeto">+</button>
+                        </div>
+                        <div id="sheetInventoryList" class="inventory-grid"></div>
+                    </div>
+                    <!-- Panel 4: Notes -->
+                    <div id="token-view-notes" class="token-view-panel">
+                        <h4>Notas del Personaje</h4>
+                        <div id="sheetNotesDisplay" class="notes-display"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <nav id="bottomNav" class="bottom-nav">
+            <button id="navToMain" class="nav-button" data-view="token-view-main">
+                <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                <span>Principal</span>
+            </button>
+            <button id="navToAbilities" class="nav-button" data-view="token-view-abilities">
+                <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <span>Habilidades</span>
+            </button>
+            <button id="navToLibraryCenter" class="nav-button">
+                <span class="btn-icon icon-stat-token"></span>
+                <span></span> <!-- Empty span for consistent structure -->
+            </button>
+            <button id="navToInventory" class="nav-button" data-view="token-view-inventory">
+                <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                <span>Inventario</span>
+            </button>
+            <button id="navToNotes" class="nav-button" data-view="token-view-notes">
+                <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                <span>Notas</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODALS -->
+    <div id="customModal" class="modal-overlay">
+        <div class="modal-content custom-modal-content">
+            <div id="customModalIcon" class="custom-modal-icon"></div>
+            <h3 id="customModalTitle"></h3>
+            <p id="customModalMessage"></p>
+            <div id="customModalButtons" class="button-group"></div>
+        </div>
+    </div>
+
+    <div id="abilityModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="abilityModalTitle"></h3>
+            <div class="form-group">
+                <label for="abilityNameInput">Nombre:</label>
+                <input type="text" id="abilityNameInput">
+            </div>
+            <div class="form-group">
+                <label for="abilityDescriptionInput">Descripción:</label>
+                <textarea id="abilityDescriptionInput" rows="6"></textarea>
+            </div>
+            <div class="button-group split-delete">
+                <button id="confirmAbilityBtn">Guardar</button>
+                <button id="deleteAbilityBtn" title="Eliminar">🗑️</button>
+            </div>
+            <div class="button-group">
+                <button id="cancelAbilityBtn" class="secondary"
+                    style="background: var(--header-hover);">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventoryItemModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="inventoryModalTitle"></h3>
+            <div class="form-row">
+                <div class="form-group" style="flex-grow: 2;">
+                    <label for="inventoryItemName">Nombre del Objeto:*</label>
+                    <input type="text" id="inventoryItemName" placeholder="Ej: Espada Flamígera +1">
+                </div>
+                <div class="form-group" style="flex-grow: 1;">
+                    <label for="inventoryItemType">Tipo de Objeto:</label>
+                    <select id="inventoryItemType">
+                        <option value="other">Otro</option>
+                        <option value="weapon">Arma</option>
+                        <option value="armor">Armadura</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inventoryItemDescription">Descripción:</label>
+                <textarea id="inventoryItemDescription" rows="4" placeholder="Describe el objeto..."></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label for="inventoryItemPrice">Precio</label><input type="text"
+                        id="inventoryItemPrice" placeholder="150 PO"></div>
+                <div class="form-group"><label for="inventoryItemWeight">Peso</label><input type="text"
+                        id="inventoryItemWeight" placeholder="3 lb"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex-grow: 2;"><label for="inventoryItemImage">URL de la
+                        Imagen</label><input type="text" id="inventoryItemImage" placeholder="https://..."></div>
+                <div class="form-group" style="flex-grow: 1;"><label for="inventoryItemPlaceholder">Emoji</label><input
+                        type="text" id="inventoryItemPlaceholder" placeholder="⚔️" maxlength="2"></div>
+            </div>
+            <div class="form-group">
+                <div class="checkbox-container"><input type="checkbox" id="inventoryItemIsMagical"
+                        style="opacity: 0; position: absolute;"><label for="inventoryItemIsMagical"
+                        style="position: relative; padding-left: 30px; cursor: pointer;">Es un objeto mágico</label>
+                </div>
+            </div>
+            <div class="button-group split-delete">
+                <button id="confirmInventoryItemBtn">Guardar</button>
+                <button id="deleteInventoryItemBtn" title="Eliminar">🗑️</button>
+            </div>
+            <div class="button-group">
+                <button id="cancelInventoryItemBtn" class="secondary"
+                    style="background: var(--header-hover);">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resourceModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="resourceModalTitle"></h3>
+            <div class="form-group">
+                <label for="resourceNameInput">Nombre del Recurso:</label>
+                <input type="text" id="resourceNameInput">
+            </div>
+            <div class="form-group">
+                <label for="resourceMaxInput">Valor Máximo:</label>
+                <input type="number" id="resourceMaxInput" min="0">
+            </div>
+            <div class="button-group split-delete">
+                <button id="confirmResourceBtn">Guardar</button>
+                <button id="deleteResourceBtn" title="Eliminar">🗑️</button>
+            </div>
+            <div class="button-group">
+                <button id="cancelResourceBtn" class="secondary"
+                    style="background: var(--header-hover);">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hpEditModal" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <h3>Gestionar Puntos de Vida</h3>
+            <div id="hpModalDisplay" class="hp-modal-display">10 / 10</div>
+            <div class="form-group">
+                <label for="hpModalMaxInput">Vida Máxima</label>
+                <input type="number" id="hpModalMaxInput" min="1">
+            </div>
+            <div class="form-group">
+                <label for="hpModalModifierInput">Modificador (+/-)</label>
+                <div class="hp-modal-controls">
+                    <button id="hpModalDamageBtn" class="damage">-</button>
+                    <input type="number" id="hpModalModifierInput" placeholder="0" min="0">
+                    <button id="hpModalHealBtn" class="heal">+</button>
+                </div>
+            </div>
+            <div class="button-group">
+                <button id="hpModalSaveBtn">Guardar Cambios</button>
+                <button id="hpModalCancelBtn" class="secondary" style="background: var(--header-hover);">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/idb@7/build/umd.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURATION & DB ---
+            const DB_NAME = 'PlayerCompanionDB';
+            const DB_VERSION = 1;
+            const CHAR_LIB_STORE = 'characterLibrary';
+            let db;
+
+            async function initDB() {
+                db = await idb.openDB(DB_NAME, DB_VERSION, {
+                    upgrade(db) {
+                        if (!db.objectStoreNames.contains(CHAR_LIB_STORE)) {
+                            db.createObjectStore(CHAR_LIB_STORE, { keyPath: 'identity.name' });
+                        }
+                    },
+                });
+            }
+
+            // --- DOM SELECTORS ---
+            const appTitle = document.getElementById('appTitle');
+            const libraryView = document.getElementById('library-view');
+            const sheetView = document.getElementById('sheet-view');
+            
+            // New Bottom Nav Selectors
+            const bottomNav = document.getElementById('bottomNav');
+            const navToMainBtn = document.getElementById('navToMain');
+            const navToAbilitiesBtn = document.getElementById('navToAbilities');
+            const navToLibraryCenterBtn = document.getElementById('navToLibraryCenter');
+            const navToInventoryBtn = document.getElementById('navToInventory');
+            const navToNotesBtn = document.getElementById('navToNotes');
+
+            const importLibraryInput = document.getElementById('importLibraryInput');
+            const exportLibraryBtn = document.getElementById('exportLibraryBtn');
+            const savedCharactersGrid = document.getElementById('savedCharactersGrid');
+            const noCharactersMessage = document.getElementById('noCharactersMessage');
+
+            // Sheet View Selectors
+            const sheetImageInput = document.getElementById('sheetImageInput');
+            const sheetTokenImagePreviewContainer = document.getElementById('sheetTokenImagePreviewContainer');
+            const sheetTokenImagePreview = document.getElementById('sheetTokenImagePreview');
+            const sheetTokenLetterPreview = document.getElementById('sheetTokenLetterPreview');
+            const sheetTokenName = document.getElementById('sheetTokenName');
+            const sheetTokenClass = document.getElementById('sheetTokenClass');
+            const sheetTokenLevel = document.getElementById('sheetTokenLevel');
+            const sheetTokenRace = document.getElementById('sheetTokenRace');
+
+            const sheetHealthCard = document.getElementById('sheetHealthCard');
+            const sheetCurrentHP = document.getElementById('sheetCurrentHP');
+            const sheetMaxHP = document.getElementById('sheetMaxHP');
+            const sheetACCard = document.getElementById('sheetACCard');
+            const sheetACValue = document.getElementById('sheetACValue');
+            const sheetInitiativeCard = document.getElementById('sheetInitiativeCard');
+            const sheetInitiativeValue = document.getElementById('sheetInitiativeValue');
+            const sheetSpeedCard = document.getElementById('sheetSpeedCard');
+            const sheetSpeedValue = document.getElementById('sheetSpeedValue');
+            const sheetProfBonusCard = document.getElementById('sheetProfBonusCard');
+            const sheetProfBonusValue = document.getElementById('sheetProfBonusValue');
+            const deathSavesTrackerContainer = document.getElementById('deathSavesTrackerContainer');
+
+            const sheetMoneyList = document.getElementById('sheetMoneyList');
+            const sheetResourcesList = document.getElementById('sheetResourcesList');
+            const addResourceBtn = document.getElementById('addResourceBtn');
+            const sheetCharStatsGrid = document.getElementById('sheetCharStatsGrid');
+            const sheetSavingThrowsList = document.getElementById('sheetSavingThrowsList');
+            const searchAbilitiesInput = document.getElementById('searchAbilitiesInput');
+            const sheetAbilitiesList = document.getElementById('sheetAbilitiesList');
+            const addAbilityBtn = document.getElementById('addAbilityBtn');
+            const searchInventoryInput = document.getElementById('searchInventoryInput');
+            const sheetInventoryList = document.getElementById('sheetInventoryList');
+            const addInventoryItemBtn = document.getElementById('addInventoryItemBtn');
+            const sheetNotesDisplay = document.getElementById('sheetNotesDisplay');
+
+            // Modals
+            const hpEditModal = document.getElementById('hpEditModal');
+            const abilityModal = document.getElementById('abilityModal');
+            const inventoryItemModal = document.getElementById('inventoryItemModal');
+            const resourceModal = document.getElementById('resourceModal');
+
+            // --- GLOBAL STATE ---
+            let selectedCharacter = null;
+            let editingAbilityIndex = null;
+            let editingItemIndex = null;
+            let editingResourceIndex = null;
+
+            // --- TRANSLATION MAPS ---
+            const STAT_NAMES_ES = { str: 'Fuerza', dex: 'Destreza', con: 'Constitución', int: 'Inteligencia', wis: 'Sabiduría', car: 'Carisma' };
+            const STAT_ABBR_ES = { str: 'FUE', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', car: 'CAR' };
+
+            // --- UI & NAVIGATION ---
+            function showView(viewName) {
+                document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+                
+                if (viewName === 'library') {
+                    libraryView.classList.add('active');
+                    bottomNav.classList.remove('visible');
+                    appTitle.textContent = "Arsenal del Aventurero";
+                } else if (viewName === 'sheet' && selectedCharacter) {
+                    sheetView.classList.add('active');
+                    bottomNav.classList.add('visible');
+                    appTitle.textContent = selectedCharacter.identity.name;
+                    setupSheetSubNavigation(true); // Reset to the "Principal" tab
+                }
+            }
+            
+            navToLibraryCenterBtn.addEventListener('click', () => showView('library'));
+
+            function setupSheetSubNavigation(reset = false) {
+                const navButtons = bottomNav.querySelectorAll('.nav-button:not(#navToLibraryCenter)');
+                const contentContainer = document.querySelector('#sheet-view .token-editor-content');
+                const views = contentContainer.querySelectorAll('.token-view-panel');
+
+                const activateTab = (buttonToActivate) => {
+                    const viewIdToShow = buttonToActivate.dataset.view;
+                    views.forEach(view => view.classList.remove('active'));
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    const viewToShow = contentContainer.querySelector('#' + viewIdToShow);
+                    if (viewToShow) viewToShow.classList.add('active');
+                    buttonToActivate.classList.add('active');
+                };
+
+                navButtons.forEach(button => {
+                    button.addEventListener('click', () => activateTab(button));
+                });
+                
+                if (reset) {
+                    activateTab(navToMainBtn);
+                }
+            }
+
+            // --- DATA MIGRATION & HELPERS ---
+            function migrateInventoryItem(item) {
+                if (item.hasOwnProperty('itemType')) return item;
+                return {
+                    id: item.id, name: item.name, description: item.description,
+                    itemType: 'other', price: '', weight: '', image: '', placeholder: '❔', isMagical: false
+                };
+            }
+
+            function migrateTokenData(oldToken) {
+                const migrated = JSON.parse(JSON.stringify(oldToken));
+                if (!migrated.info) migrated.info = {};
+                if (!migrated.info.resources) migrated.info.resources = [];
+                if (!migrated.info.money) migrated.info.money = { gp: 0, sp: 0, cp: 0 };
+                if (!migrated.info.deathSaves) migrated.info.deathSaves = { successes: [false, false, false], failures: [false, false, false] };
+                if (!migrated.info.abilities) migrated.info.abilities = [];
+                if (!migrated.info.inventory) migrated.info.inventory = [];
+                if (Array.isArray(migrated.info.inventory)) {
+                    migrated.info.inventory = migrated.info.inventory.map(migrateInventoryItem);
+                }
+                return migrated;
+            }
+
+            async function processImage(file) {
+                if (file.type === 'image/gif') { return new Promise(resolve => { const reader = new FileReader(); reader.onload = e => resolve(e.target.result); reader.readAsDataURL(file); }); }
+                const MAX_WIDTH = 256;
+                return new Promise(resolve => {
+                    const reader = new FileReader(); reader.onload = e => {
+                        const img = new Image(); img.onload = () => {
+                            const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                            let { width, height } = img;
+                            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                            canvas.width = width; canvas.height = height; ctx.drawImage(img, 0, 0, width, height);
+                            resolve(canvas.toDataURL('image/webp', 0.8));
+                        }; img.src = e.target.result;
+                    }; reader.readAsDataURL(file);
+                });
+            }
+
+            const calculateModifier = (score) => { const mod = Math.floor((score - 10) / 2); return mod >= 0 ? `+${mod}` : `${mod}`; };
+
+            // --- CHARACTER LIBRARY LOGIC ---
+            async function renderCharacterLibrary() {
+                const library = await db.getAll(CHAR_LIB_STORE);
+                savedCharactersGrid.innerHTML = '';
+                const hasCharacters = library.length > 0;
+                noCharactersMessage.style.display = hasCharacters ? 'none' : 'block';
+                exportLibraryBtn.disabled = !hasCharacters;
+                library.forEach((char) => {
+                    const card = document.createElement('div');
+                    card.className = 'saved-char-card';
+                    card.dataset.charName = char.identity.name;
+                    const previewContent = char.identity.image ? `<img src="${char.identity.image}" alt="Retrato">` : char.identity.letter;
+                    const backgroundStyle = char.identity.image ? '' : `background-color: ${char.appearance.color};`;
+                    card.innerHTML = `
+                        <div class="saved-char-preview"><div class="preview-content" style="${backgroundStyle}">${previewContent}</div></div>
+                        <div class="saved-char-info"><p class="saved-char-name">${char.identity.name}</p><p class="saved-char-level">Nivel ${char.identity.level}</p></div>
+                        <button class="delete-saved-char-btn" title="Eliminar de la biblioteca">×</button>`;
+                    card.addEventListener('click', async () => {
+                        const charToLoad = await db.get(CHAR_LIB_STORE, char.identity.name);
+                        if (charToLoad) {
+                            selectedCharacter = migrateTokenData(charToLoad);
+                            renderSelectedCharacterSheet(selectedCharacter);
+                            showView('sheet');
+                        }
+                    });
+                    card.querySelector('.delete-saved-char-btn').addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const confirmed = await showCustomModal({ title: 'Confirmar Eliminación', message: `¿Eliminar a "${char.identity.name}" de la biblioteca?`, type: 'confirm', confirmText: 'Eliminar', cancelText: 'Cancelar' });
+                        if (confirmed) { await db.delete(CHAR_LIB_STORE, char.identity.name); renderCharacterLibrary(); }
+                    });
+                    savedCharactersGrid.appendChild(card);
+                });
+            }
+
+            async function handleImportLibrary(event) {
+                const file = event.target.files[0]; if (!file) return;
+                const reader = new FileReader(); reader.onload = async (e) => {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        if (!Array.isArray(importedData)) throw new Error("File is not a valid library.");
+                        const importedCharacters = importedData.map(migrateTokenData);
+                        if (importedCharacters.length === 0) {
+                            await showCustomModal({ title: 'Biblioteca Vacía', message: 'El archivo importado no contiene personajes.', type: 'warning' });
+                            return;
+                        }
+                        const importMode = await showCustomModal({ title: 'Modo de Importación', message: '¿Cómo quieres importar los personajes?', type: 'confirm', confirmText: 'Añadir', cancelText: 'Reemplazar' });
+                        if (importMode === undefined) return;
+
+                        if (importMode === false) { // Replace
+                            const replaceConfirmed = await showCustomModal({ title: '¡Acción Definitiva!', message: '¿Estás SEGURO de que quieres borrar tu biblioteca actual y reemplazarla?', type: 'warning', confirmText: 'Sí, reemplazar', cancelText: 'Cancelar' });
+                            if (replaceConfirmed) {
+                                const tx = db.transaction(CHAR_LIB_STORE, 'readwrite');
+                                await tx.store.clear();
+                                await Promise.all(importedCharacters.map(char => tx.store.put(char)));
+                                await tx.done;
+                                await showCustomModal({ title: 'Biblioteca Reemplazada', message: `Tu biblioteca tiene ahora ${importedCharacters.length} personajes.`, type: 'success' });
+                            }
+                        } else { // Add
+                            const existingKeys = new Set(await db.getAllKeys(CHAR_LIB_STORE));
+                            const charsToProcess = [];
+                            let addedCount = 0;
+                            let overwrittenCount = 0;
+
+                            for (const newChar of importedCharacters) {
+                                if (!newChar.identity || !newChar.identity.name) continue;
+                                if (existingKeys.has(newChar.identity.name)) {
+                                    const doOverwrite = await showCustomModal({ title: 'Personaje Duplicado', message: `El personaje "${newChar.identity.name}" ya existe. ¿Quieres sobreescribirlo?`, type: 'confirm', confirmText: 'Sobrescribir', cancelText: 'Omitir' });
+                                    if (doOverwrite) { charsToProcess.push(newChar); overwrittenCount++; }
+                                } else { charsToProcess.push(newChar); addedCount++; }
+                            }
+                            
+                            if (charsToProcess.length > 0) {
+                                const tx = db.transaction(CHAR_LIB_STORE, 'readwrite');
+                                await Promise.all(charsToProcess.map(char => tx.store.put(char)));
+                                await tx.done;
+                                await showCustomModal({ title: 'Importación Completada', message: `Operación finalizada:\n- ${addedCount} personajes nuevos añadidos.\n- ${overwrittenCount} personajes sobreescritos.`, type: 'success' });
+                            }
+                        }
+                        renderCharacterLibrary();
+                    } catch (error) { console.error("Error importing library:", error); await showCustomModal({ title: 'Error', message: `No se pudo procesar el archivo. Asegúrate de que es un archivo de biblioteca válido.\n\nDetalle: ${error.message}`, type: 'error' });
+                    } finally { importLibraryInput.value = ''; }
+                }; reader.readAsText(file);
+            }
+
+            async function handleExportLibrary() {
+                const library = await db.getAll(CHAR_LIB_STORE); if (library.length === 0) return;
+                const jsonString = JSON.stringify(library, null, 2); const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
+                a.download = 'player-companion-library.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            }
+            exportLibraryBtn.addEventListener('click', handleExportLibrary);
+            importLibraryInput.addEventListener('change', handleImportLibrary);
+
+            // --- CHARACTER SHEET RENDER LOGIC ---
+            function renderSelectedCharacterSheet(char) {
+                if (!char) return;
+                // Header
+                if (char.identity.image) {
+                    sheetTokenImagePreview.src = char.identity.image; sheetTokenImagePreview.style.display = 'block'; sheetTokenLetterPreview.style.display = 'none';
+                } else {
+                    sheetTokenImagePreview.style.display = 'none'; sheetTokenLetterPreview.style.display = 'flex'; sheetTokenLetterPreview.textContent = char.identity.letter; sheetTokenLetterPreview.style.backgroundColor = char.appearance.color;
+                }
+                sheetTokenName.textContent = char.identity.name; sheetTokenClass.textContent = char.identity.char_class || 'N/A';
+                sheetTokenLevel.textContent = char.identity.level || 1; sheetTokenRace.textContent = char.identity.race || 'N/A';
+                
+                // Main Panel
+                const healthColorClass = getHealthColorClass(char.stats.health.current, char.stats.health.max);
+                sheetCurrentHP.textContent = char.stats.health.current; sheetCurrentHP.className = `combat-value ${healthColorClass}`;
+                sheetMaxHP.textContent = `/ ${char.stats.health.max} PV`;
+                sheetACValue.textContent = char.stats.armorClass || 10;
+                sheetInitiativeValue.textContent = char.stats.initiative || 0;
+                sheetSpeedValue.textContent = `${char.stats.speed || 30}ft`;
+                sheetProfBonusValue.textContent = `+${char.stats.proficiencyBonus || 0}`;
+
+                // Death Saves Tracker Logic
+                const saves = char.info.deathSaves || { successes: [false, false, false], failures: [false, false, false] };
+                saves.successes.forEach((val, i) => { document.getElementById(`player-d-save-s${i + 1}`).checked = val; });
+                saves.failures.forEach((val, i) => { document.getElementById(`player-d-save-f${i + 1}`).checked = val; });
+
+                if (char.stats.health.current <= 0) {
+                    deathSavesTrackerContainer.style.display = 'block';
+                } else {
+                    deathSavesTrackerContainer.style.display = 'none';
+                }
+
+                // Stats
+                sheetCharStatsGrid.innerHTML = ''; sheetSavingThrowsList.innerHTML = '';
+                Object.keys(STAT_NAMES_ES).forEach(statKey => {
+                    const statData = char.stats.characteristics[statKey]; const mod = calculateModifier(statData.score);
+                    const statCard = document.createElement('div');
+                    statCard.className = 'char-stat-card';
+                    statCard.innerHTML = `<span class="stat-name">${STAT_ABBR_ES[statKey]}</span><span class="char-mod">${mod}</span><span class="char-score">${statData.score}</span>`;
+                    sheetCharStatsGrid.appendChild(statCard);
+                    const profBonus = char.stats.proficiencyBonus || 2;
+                    const totalSave = parseInt(mod) + (statData.proficient ? profBonus : 0);
+                    const saveRow = document.createElement('div');
+                    saveRow.className = 'save-throw-row';
+                    saveRow.innerHTML = `<div class="save-prof-indicator ${statData.proficient ? 'proficient' : ''}"></div><span class="save-name">${STAT_NAMES_ES[statKey]}</span><span class="save-total">${totalSave >= 0 ? '+' : ''}${totalSave}</span>`;
+                    sheetSavingThrowsList.appendChild(saveRow);
+                });
+                // Resources, Abilities, Inventory, Notes
+                renderResourcesList(char);
+                renderAbilitiesList(char);
+                renderInventoryList(char);
+                searchAbilitiesInput.value = ''; searchInventoryInput.value = '';
+                sheetNotesDisplay.textContent = char.info.notes || 'No hay notas para este personaje.';
+            }
+
+            // --- INFO LISTS & RESOURCES ---
+            function renderResourcesList(character) {
+                sheetMoneyList.innerHTML = ''; sheetResourcesList.innerHTML = '';
+                const money = character.info.money || { gp: 0, sp: 0, cp: 0 };
+                const currencies = { gp: '💰 PO', sp: '⚪️ PP', cp: '🟤 PC' };
+                Object.keys(currencies).forEach(curr => {
+                    const card = document.createElement('div');
+                    card.className = 'combat-stat-card editable';
+                    card.innerHTML = `<span class="combat-value">${money[curr] || 0}</span><label class="combat-label-bottom">${currencies[curr]}</label>`;
+                    makeEditable(card, card.querySelector('.combat-value'), `info.money.${curr}`);
+                    sheetMoneyList.appendChild(card);
+                });
+                const resources = character.info.resources || [];
+                resources.forEach((res, index) => {
+                    const card = document.createElement('div'); card.className = 'resource-card';
+                    card.innerHTML = `<span class="resource-name">${res.name}</span>
+                        <div class="resource-controls">
+                            <button class="resource-btn minus" data-index="${index}">-</button>
+                            <span class="resource-value">${res.current} / ${res.max}</span>
+                            <button class="resource-btn plus" data-index="${index}">+</button>
+                        </div>`;
+                    card.addEventListener('click', () => openResourceModal(index));
+                    card.querySelector('.minus').addEventListener('click', async (e) => { e.stopPropagation(); if (res.current > 0) { res.current--; await db.put(CHAR_LIB_STORE, character); renderResourcesList(character); } });
+                    card.querySelector('.plus').addEventListener('click', async (e) => { e.stopPropagation(); if (res.current < res.max) { res.current++; await db.put(CHAR_LIB_STORE, character); renderResourcesList(character); } });
+                    sheetResourcesList.appendChild(card);
+                });
+            }
+
+            function renderAbilitiesList(character) {
+                sheetAbilitiesList.innerHTML = '';
+                const items = character.info.abilities || [];
+                if (items.length === 0) { sheetAbilitiesList.innerHTML = `<p style="font-size: 0.9em; color: #888; text-align: center;">No hay habilidades guardadas.</p>`; return; }
+                items.forEach((item, index) => {
+                    const card = document.createElement('div'); card.className = 'info-card';
+                    card.innerHTML = `<h5 class="info-card-title">${item.name}</h5><p class="info-card-desc">${item.description}</p>`;
+                    card.addEventListener('click', () => openAbilityModal(index));
+                    sheetAbilitiesList.appendChild(card);
+                });
+            }
+
+            function renderInventoryList(character) {
+                sheetInventoryList.innerHTML = '';
+                const items = character.info.inventory || [];
+                if (items.length === 0) { sheetInventoryList.innerHTML = `<p style="font-size: 0.9em; color: #888; text-align: center;">El inventario está vacío.</p>`; return; }
+                items.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'inventory-item-card';
+                    if (item.isMagical) card.classList.add('item-magical');
+                    const itemTypeClass = `item-type-${item.itemType || 'other'}`;
+                    const itemTypeText = (item.itemType === 'weapon') ? 'Arma' : (item.itemType === 'armor') ? 'Armadura' : 'Otro';
+                    const imageContent = item.image ? `<img src="${item.image}" alt="${item.name}" class="item-image">` : `<div class="item-image-placeholder">${item.placeholder || '❔'}</div>`;
+                    card.innerHTML = `
+                        <div class="item-badges"><span class="item-badge item-price">${item.price || ''}</span><span class="item-badge item-weight">${item.weight || ''}</span></div>
+                        <div class="item-image-container">${imageContent}</div>
+                        <div class="item-info">
+                            <div class="item-type-indicator ${itemTypeClass}">${itemTypeText}</div>
+                            <h3 class="item-name">${item.name}</h3>
+                            <p class="item-description">${item.description || 'Sin descripción.'}</p>
+                        </div>`;
+                    card.addEventListener('click', () => openInventoryItemModal(index));
+                    sheetInventoryList.appendChild(card);
+                });
+            }
+
+            function filterInfoList(inputElement, listContainer, cardSelector) {
+                const filterText = inputElement.value.toLowerCase();
+                const items = listContainer.querySelectorAll(cardSelector);
+                items.forEach(item => {
+                    const title = item.querySelector(cardSelector === '.info-card' ? '.info-card-title' : '.item-name')?.textContent.toLowerCase() || '';
+                    const description = item.querySelector(cardSelector === '.info-card' ? '.info-card-desc' : '.item-description')?.textContent.toLowerCase() || '';
+                    const isVisible = title.includes(filterText) || description.includes(filterText);
+                    item.style.display = isVisible ? 'block' : 'none';
+                });
+            }
+            searchAbilitiesInput.addEventListener('input', () => filterInfoList(searchAbilitiesInput, sheetAbilitiesList, '.info-card'));
+            searchInventoryInput.addEventListener('input', () => filterInfoList(searchInventoryInput, sheetInventoryList, '.inventory-item-card'));
+
+            // --- MODAL & EDITING LOGIC ---
+            sheetImageInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (file && selectedCharacter) {
+                    selectedCharacter.identity.image = await processImage(file);
+                    await db.put(CHAR_LIB_STORE, selectedCharacter);
+                    renderSelectedCharacterSheet(selectedCharacter);
+                    showNotification("Imagen actualizada.");
+                }
+            });
+            sheetTokenImagePreviewContainer.addEventListener('click', () => sheetImageInput.click());
+
+            function makeEditable(cardElement, valueElement, propertyPath) {
+                cardElement.addEventListener('click', () => {
+                    if (cardElement.querySelector('.inline-edit-input')) return;
+                    const currentValue = valueElement.textContent;
+                    const input = document.createElement('input'); input.type = 'number';
+                    input.className = 'inline-edit-input'; input.value = currentValue.replace(/[^\d-]/g, '');
+                    valueElement.style.display = 'none'; cardElement.insertBefore(input, valueElement);
+                    input.focus(); input.select();
+                    const save = async () => {
+                        const newValue = parseInt(input.value, 10) || 0;
+                        let path = propertyPath.split('.'); let obj = selectedCharacter;
+                        for (let i = 0; i < path.length - 1; i++) obj = obj[path[i]];
+                        obj[path[path.length - 1]] = newValue;
+                        await db.put(CHAR_LIB_STORE, selectedCharacter);
+                        renderSelectedCharacterSheet(selectedCharacter);
+                    };
+                    input.addEventListener('blur', () => { input.remove(); valueElement.style.display = ''; save(); });
+                    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.remove(); valueElement.style.display = ''; } });
+                });
+            }
+            makeEditable(sheetACCard, sheetACValue, 'stats.armorClass');
+            makeEditable(sheetInitiativeCard, sheetInitiativeValue, 'stats.initiative');
+            makeEditable(sheetSpeedCard, sheetSpeedValue, 'stats.speed');
+            makeEditable(sheetProfBonusCard, sheetProfBonusValue, 'stats.proficiencyBonus');
+
+            sheetHealthCard.addEventListener('click', () => { if (!selectedCharacter) return; const { current, max } = selectedCharacter.stats.health; document.getElementById('hpModalDisplay').textContent = `${current} / ${max}`; document.getElementById('hpModalMaxInput').value = max; document.getElementById('hpModalModifierInput').value = ''; hpEditModal.classList.add('open'); });
+            document.getElementById('hpModalCancelBtn').addEventListener('click', () => hpEditModal.classList.remove('open'));
+            document.getElementById('hpModalSaveBtn').addEventListener('click', async () => { const newMax = parseInt(document.getElementById('hpModalMaxInput').value) || selectedCharacter.stats.health.max; selectedCharacter.stats.health.max = newMax; if (selectedCharacter.stats.health.current > newMax) { selectedCharacter.stats.health.current = newMax; } await db.put(CHAR_LIB_STORE, selectedCharacter); renderSelectedCharacterSheet(selectedCharacter); hpEditModal.classList.remove('open'); });
+            function applyHpModification(isHeal) { const modInput = document.getElementById('hpModalModifierInput'); let amount = parseInt(modInput.value) || 0; if (amount === 0) return; let { current, max } = selectedCharacter.stats.health; const newCurrent = isHeal ? Math.min(max, current + amount) : Math.max(0, current - amount); selectedCharacter.stats.health.current = newCurrent; document.getElementById('hpModalDisplay').textContent = `${newCurrent} / ${max}`; modInput.value = ''; modInput.focus(); renderSelectedCharacterSheet(selectedCharacter); }
+            document.getElementById('hpModalHealBtn').addEventListener('click', () => applyHpModification(true));
+            document.getElementById('hpModalDamageBtn').addEventListener('click', () => applyHpModification(false));
+
+            function openAbilityModal(index = null) { editingAbilityIndex = index; const isCreating = index === null; const modal = document.getElementById('abilityModal'); const item = isCreating ? { name: '', description: '' } : selectedCharacter.info.abilities[index]; modal.querySelector('#abilityModalTitle').textContent = `${isCreating ? 'Añadir' : 'Editar'} Habilidad`; modal.querySelector('#abilityNameInput').value = item.name; modal.querySelector('#abilityDescriptionInput').value = item.description; modal.querySelector('#deleteAbilityBtn').style.display = isCreating ? 'none' : 'block'; modal.querySelector('.button-group.split-delete').style.gap = isCreating ? '10px' : '0'; modal.classList.add('open'); }
+            function openInventoryItemModal(index = null) { editingItemIndex = index; const isCreating = index === null; const modal = document.getElementById('inventoryItemModal'); const item = isCreating ? { name: '', description: '', itemType: 'other', price: '', weight: '', image: '', placeholder: '', isMagical: false } : selectedCharacter.info.inventory[index]; modal.querySelector('#inventoryModalTitle').textContent = `${isCreating ? 'Añadir' : 'Editar'} Objeto`; modal.querySelector('#inventoryItemName').value = item.name; modal.querySelector('#inventoryItemType').value = item.itemType; modal.querySelector('#inventoryItemDescription').value = item.description; modal.querySelector('#inventoryItemPrice').value = item.price; modal.querySelector('#inventoryItemWeight').value = item.weight; modal.querySelector('#inventoryItemImage').value = item.image; modal.querySelector('#inventoryItemPlaceholder').value = item.placeholder; modal.querySelector('#inventoryItemIsMagical').checked = item.isMagical; modal.querySelector('#deleteInventoryItemBtn').style.display = isCreating ? 'none' : 'block'; modal.querySelector('.button-group.split-delete').style.gap = isCreating ? '10px' : '0'; modal.classList.add('open'); }
+            function openResourceModal(index = null) { editingResourceIndex = index; const isCreating = index === null; const modal = document.getElementById('resourceModal'); const item = isCreating ? { name: '', max: 1 } : selectedCharacter.info.resources[index]; modal.querySelector('#resourceModalTitle').textContent = `${isCreating ? 'Añadir' : 'Editar'} Recurso`; modal.querySelector('#resourceNameInput').value = item.name; modal.querySelector('#resourceMaxInput').value = item.max; modal.querySelector('#deleteResourceBtn').style.display = isCreating ? 'none' : 'block'; modal.querySelector('.button-group.split-delete').style.gap = isCreating ? '10px' : '0'; modal.classList.add('open'); }
+
+            addAbilityBtn.addEventListener('click', () => openAbilityModal());
+            addInventoryItemBtn.addEventListener('click', () => openInventoryItemModal());
+            addResourceBtn.addEventListener('click', () => openResourceModal());
+
+            async function saveAbility() { const name = document.getElementById('abilityNameInput').value.trim(); if (!name) return; const description = document.getElementById('abilityDescriptionInput').value; if (editingAbilityIndex === null) selectedCharacter.info.abilities.push({ id: Date.now(), name, description }); else selectedCharacter.info.abilities[editingAbilityIndex] = { ...selectedCharacter.info.abilities[editingAbilityIndex], name, description }; await db.put(CHAR_LIB_STORE, selectedCharacter); renderSelectedCharacterSheet(selectedCharacter); abilityModal.classList.remove('open'); }
+            async function saveInventoryItem() { const name = document.getElementById('inventoryItemName').value.trim(); if (!name) return; const newItem = { id: editingItemIndex !== null ? selectedCharacter.info.inventory[editingItemIndex].id : Date.now(), name, itemType: document.getElementById('inventoryItemType').value, description: document.getElementById('inventoryItemDescription').value, price: document.getElementById('inventoryItemPrice').value, weight: document.getElementById('inventoryItemWeight').value, image: document.getElementById('inventoryItemImage').value, placeholder: document.getElementById('inventoryItemPlaceholder').value, isMagical: document.getElementById('inventoryItemIsMagical').checked }; if (editingItemIndex === null) selectedCharacter.info.inventory.push(newItem); else selectedCharacter.info.inventory[editingItemIndex] = newItem; await db.put(CHAR_LIB_STORE, selectedCharacter); renderSelectedCharacterSheet(selectedCharacter); inventoryItemModal.classList.remove('open'); }
+            async function saveResource() { const name = document.getElementById('resourceNameInput').value.trim(); if (!name) return; const max = parseInt(document.getElementById('resourceMaxInput').value) || 0; if (editingResourceIndex === null) { selectedCharacter.info.resources.push({ id: Date.now(), name, current: max, max }); } else { const oldRes = selectedCharacter.info.resources[editingResourceIndex]; oldRes.name = name; oldRes.max = max; if (oldRes.current > max) oldRes.current = max; } await db.put(CHAR_LIB_STORE, selectedCharacter); renderSelectedCharacterSheet(selectedCharacter); resourceModal.classList.remove('open'); }
+
+            async function deleteItem(modal, type, index) { const list = selectedCharacter.info[type]; const itemName = list[index].name; const confirmed = await showCustomModal({ title: 'Confirmar', message: `¿Seguro que quieres eliminar "${itemName}"?`, type: 'confirm' }); if (confirmed) { list.splice(index, 1); await db.put(CHAR_LIB_STORE, selectedCharacter); renderSelectedCharacterSheet(selectedCharacter); modal.classList.remove('open'); } }
+
+            document.getElementById('cancelAbilityBtn').addEventListener('click', () => abilityModal.classList.remove('open'));
+            document.getElementById('confirmAbilityBtn').addEventListener('click', saveAbility);
+            document.getElementById('deleteAbilityBtn').addEventListener('click', () => deleteItem(abilityModal, 'abilities', editingAbilityIndex));
+
+            document.getElementById('cancelInventoryItemBtn').addEventListener('click', () => inventoryItemModal.classList.remove('open'));
+            document.getElementById('confirmInventoryItemBtn').addEventListener('click', saveInventoryItem);
+            document.getElementById('deleteInventoryItemBtn').addEventListener('click', () => deleteItem(inventoryItemModal, 'inventory', editingItemIndex));
+
+            document.getElementById('cancelResourceBtn').addEventListener('click', () => resourceModal.classList.remove('open'));
+            document.getElementById('confirmResourceBtn').addEventListener('click', saveResource);
+            document.getElementById('deleteResourceBtn').addEventListener('click', () => deleteItem(resourceModal, 'resources', editingResourceIndex));
+
+            // --- HEALTH COLOR HELPER ---
+            function getHealthColorClass(current, max) { if (max === 0) return ''; const percentage = (current / max) * 100; if (percentage <= 25) return 'health-critical'; if (percentage <= 50) return 'health-low'; return ''; }
+
+            // --- GENERIC MODALS & NOTIFICATIONS ---
+            function showNotification(message) { const container = document.getElementById('notification-container'); const toast = document.createElement('div'); toast.className = 'notification-toast'; toast.innerHTML = message; container.appendChild(toast); setTimeout(() => toast.remove(), 4000); }
+            function showCustomModal({ title, message, type = 'info', confirmText = 'Confirmar', cancelText = 'Cancelar' }) {
+                const modal = document.getElementById('customModal');
+                const modalIcon = document.getElementById('customModalIcon');
+                const modalTitle = document.getElementById('customModalTitle');
+                const modalMessage = document.getElementById('customModalMessage');
+                const modalButtons = document.getElementById('customModalButtons');
+                return new Promise(resolve => {
+                    modal.className = `modal-overlay modal-type-${type}`;
+                    modalButtons.innerHTML = ''; modalTitle.textContent = title; modalMessage.innerHTML = message;
+                    const closeModal = (resolution) => { modal.classList.remove('open'); resolve(resolution); };
+                    if (type === 'confirm') {
+                        const confirmBtn = document.createElement('button'); confirmBtn.textContent = confirmText;
+                        confirmBtn.onclick = () => closeModal(true); modalButtons.appendChild(confirmBtn);
+                        const cancelBtn = document.createElement('button'); cancelBtn.textContent = cancelText;
+                        cancelBtn.className = 'secondary'; cancelBtn.style.background = 'var(--header-hover)';
+                        cancelBtn.onclick = () => closeModal(false); modalButtons.appendChild(cancelBtn);
+                    } else {
+                        const okBtn = document.createElement('button'); okBtn.textContent = 'Aceptar';
+                        okBtn.onclick = () => closeModal(true); modalButtons.appendChild(okBtn);
+                    }
+                    modal.classList.add('open');
+                });
+            }
+
+            // --- INITIALIZATION ---
+            async function initialize() {
+                await initDB();
+                await renderCharacterLibrary();
+                setupSheetSubNavigation();
+                
+                // --- DEATH SAVES EVENT LISTENERS ---
+                document.querySelectorAll('#deathSavesTrackerContainer input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.addEventListener('change', async () => {
+                        if (!selectedCharacter) return;
+
+                        const saves = selectedCharacter.info.deathSaves;
+                        saves.successes = [
+                            document.getElementById('player-d-save-s1').checked,
+                            document.getElementById('player-d-save-s2').checked,
+                            document.getElementById('player-d-save-s3').checked
+                        ];
+                        saves.failures = [
+                            document.getElementById('player-d-save-f1').checked,
+                            document.getElementById('player-d-save-f2').checked,
+                            document.getElementById('player-d-save-f3').checked
+                        ];
+
+                        await db.put(CHAR_LIB_STORE, selectedCharacter);
+                        showNotification("Salvación contra muerte actualizada.");
+                    });
+                });
+                
+                showView('library');
+            }
+            
+            initialize();
+        });
+    </script>
+</body>
+
+</html>
